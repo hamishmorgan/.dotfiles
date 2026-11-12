@@ -212,7 +212,7 @@
       xwayland-satellite
 
       # Desktop shell.
-      # noctalia-shell 5.0.0's -O3 release build crashes GCC with an ICE
+      # noctalia-shell 5.x's -O3 release build crashes GCC with an ICE
       # (gt_ggc_m_S, ggc-page.cc:1517) on config_service.cpp. The binary isn't in
       # noctalia.cachix.org for our inputs, so it builds locally and hits the crash.
       # Inject -O2 into the release-only add_project_arguments block: it lands after
@@ -221,7 +221,7 @@
       (noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
         postPatch = (old.postPatch or "") + ''
           substituteInPlace meson.build \
-            --replace-fail "'-fomit-frame-pointer'," "'-O2', '-fomit-frame-pointer',"
+            --replace-fail "'-ffunction-sections'," "'-O2', '-ffunction-sections',"
         '';
       }))
 
