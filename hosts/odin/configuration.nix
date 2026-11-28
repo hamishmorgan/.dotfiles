@@ -1,7 +1,6 @@
 {
   nixpkgs,
   pkgs,
-  noctalia,
   ...
 }:
 
@@ -16,13 +15,6 @@
         "nix-command"
         "flakes"
       ];
-
-      # Noctalia's binary cache is only needed by Odin's desktop shell.
-      extra-substituters = [ "https://noctalia.cachix.org" ];
-      extra-trusted-public-keys = [
-        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-      ];
-
       trusted-users = [ "hamish" ];
       auto-optimise-store = true;
       max-jobs = "auto";
@@ -108,6 +100,9 @@
 
   programs = {
     niri.enable = true;
+    # Desktop shell (bar, launcher, notifications). Started by niri via
+    # spawn-at-startup, so the module's systemd unit stays off.
+    noctalia.enable = true;
     nix-ld.enable = true;
     steam = {
       enable = true;
@@ -216,9 +211,6 @@
       swayidle
       wl-clipboard
       xwayland-satellite
-
-      # Desktop shell.
-      noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
 
       google-chrome
 

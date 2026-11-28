@@ -7,10 +7,6 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    noctalia = {
-      url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
   };
 
   outputs =
@@ -18,7 +14,6 @@
       self,
       nixpkgs-unstable,
       home-manager,
-      noctalia,
       ...
     }:
     let
@@ -133,7 +128,7 @@
 
       # NixOS system configurations
       nixosConfigurations.odin = import ./hosts/odin {
-        inherit self noctalia;
+        inherit self;
         nixpkgs = nixpkgs-unstable;
       };
 
