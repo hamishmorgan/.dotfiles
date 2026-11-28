@@ -20,7 +20,7 @@
       background-opacity = 0.95;
       background-blur = 20;
       quit-after-last-window-closed = true;
-      scrollback-limit = 10000;
+      scrollback-limit-lines = 10000;
       cursor-style = "bar";
       cursor-style-blink = true;
       keybind = [
