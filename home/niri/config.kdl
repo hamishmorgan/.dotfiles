@@ -283,6 +283,10 @@ layout {
 // noctalia is started by its systemd user unit (programs.noctalia.systemd
 // in hosts/odin/configuration.nix), not here.
 
+// Start 1Password hidden and locked, so its SSH agent socket is live from
+// login. It asks to unlock only when something first uses an SSH key.
+spawn-at-startup "1password" "--silent"
+
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
 
