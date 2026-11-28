@@ -27,6 +27,10 @@
 
   programs.home-manager.enable = true;
 
+  # Expire generations older than 30 days (monthly). Without this they pile
+  # up as GC roots and the system's nix.gc can't reclaim their store paths.
+  services.home-manager.autoExpire.enable = true;
+
   # Determinate Nix warns while Home Manager generates its options manpage
   # (upstream #7935). Use the online manual instead.
   manual.manpages.enable = false;
