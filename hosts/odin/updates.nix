@@ -2,11 +2,12 @@
 #
 #   03:00 UTC  CI (update-flake-lock.yml) updates flake.lock, builds, pushes.
 #   05:00      nixos-upgrade switches the system to GitHub main.
+#   05:15      flatpak-update updates system Flatpaks (NixOS doesn't).
 #   05:30      home-upgrade pulls the local checkout and activates Home Manager.
 #   login +    update-status warns if the system is stale, an upgrade failed,
 #   daily      or a reboot is needed for a new kernel/driver.
 #
-# Both upgrades are Persistent, so they run on the next boot if odin was off.
+# All upgrades are Persistent, so they run on the next boot if odin was off.
 {
   pkgs,
   lib,
@@ -71,6 +72,9 @@ let
       if systemctl is-failed --quiet nixos-upgrade.service; then
         ${notify} --urgency=critical "System upgrade failed" "journalctl -u nixos-upgrade -b"
       fi
+      if systemctl is-failed --quiet flatpak-update.service; then
+        ${notify} --urgency=critical "Flatpak update failed" "journalctl -u flatpak-update -b"
+      fi
       if systemctl --user is-failed --quiet home-upgrade.service; then
         ${notify} --urgency=critical "Home Manager upgrade failed" "journalctl --user -u home-upgrade"
       fi
@@ -94,38 +98,61 @@ in
     persistent = true;
   };
 
-  systemd.user = {
-    services.home-upgrade = {
-      description = "Pull dotfiles and activate Home Manager";
+  # All Flatpaks here are system installs from Flathub, so this runs as root.
+  systemd = {
+    services.flatpak-update = {
+      description = "Update system Flatpaks";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = lib.getExe homeUpgrade;
-      };
+      path = [ pkgs.flatpak ];
+      script = ''
+        flatpak update --system --noninteractive --assumeyes
+        flatpak uninstall --system --unused --noninteractive --assumeyes
+      '';
+      serviceConfig.Type = "oneshot";
     };
-    timers.home-upgrade = {
+    timers.flatpak-update = {
       wantedBy = [ "timers.target" ];
       timerConfig = {
-        OnCalendar = "05:30";
+        OnCalendar = "05:15";
         RandomizedDelaySec = "15min";
         Persistent = true;
       };
     };
 
-    services.update-status = {
-      description = "Warn about stale or failed updates and pending reboots";
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = lib.getExe updateStatus;
+    user = {
+      services.home-upgrade = {
+        description = "Pull dotfiles and activate Home Manager";
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = lib.getExe homeUpgrade;
+        };
       };
-    };
-    timers.update-status = {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnStartupSec = "3min"; # after login, once the shell is up
-        OnCalendar = "daily";
-        Persistent = true;
+      timers.home-upgrade = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "05:30";
+          RandomizedDelaySec = "15min";
+          Persistent = true;
+        };
+      };
+
+      services.update-status = {
+        description = "Warn about stale or failed updates and pending reboots";
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = lib.getExe updateStatus;
+        };
+      };
+      timers.update-status = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnStartupSec = "3min"; # after login, once the shell is up
+          OnCalendar = "daily";
+          Persistent = true;
+        };
       };
     };
   };
