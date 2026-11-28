@@ -67,6 +67,12 @@
   time.timeZone = "Europe/London";
   i18n.defaultLocale = "en_GB.UTF-8";
 
+  # GNOME enables ibus by default, which sets GTK_IM_MODULE=ibus session-wide.
+  # The system ibus GTK4 module (stable, GTK 4.20) then gets loaded into apps
+  # from nixpkgs-unstable (newer GTK), and two libgtk-4 copies in one process
+  # make ghostty recurse until it segfaults. ibus isn't needed here.
+  i18n.inputMethod.enable = false;
+
   # Display manager and desktops
   services = {
     xserver = {
