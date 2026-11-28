@@ -1,13 +1,13 @@
 {
   self,
-  nixpkgs-stable,
+  nixpkgs,
   noctalia,
 }:
 
-nixpkgs-stable.lib.nixosSystem {
+nixpkgs.lib.nixosSystem {
   system = "x86_64-linux";
   specialArgs = {
-    inherit nixpkgs-stable noctalia;
+    inherit nixpkgs noctalia;
   };
   modules = [
     ./configuration.nix

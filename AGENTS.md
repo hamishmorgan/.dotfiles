@@ -15,7 +15,7 @@ or `make host-switch` (`HOST` from hostname)
 - `flake.nix` — `homeConfigurations`, `nixosConfigurations`, and dev shell
 - `home/*.nix` / `home/*/default.nix` — one module per tool
 - `hosts/<hostname>/` — NixOS system config per host
-- Two nixpkgs pins: `nixpkgs-unstable` (Home Manager) and `nixpkgs-stable` (NixOS)
+- One nixpkgs pin: `nixpkgs-unstable`, shared by Home Manager and NixOS (avoids mixed GTK/glib versions)
 
 **Conventions:**
 

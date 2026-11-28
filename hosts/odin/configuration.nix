@@ -1,5 +1,5 @@
 {
-  nixpkgs-stable,
+  nixpkgs,
   pkgs,
   noctalia,
   ...
@@ -28,8 +28,8 @@
       max-jobs = "auto";
       cores = 0;
     };
-    registry.nixpkgs.flake = nixpkgs-stable;
-    nixPath = [ "nixpkgs=${nixpkgs-stable}" ];
+    registry.nixpkgs.flake = nixpkgs;
+    nixPath = [ "nixpkgs=${nixpkgs}" ];
     gc = {
       automatic = true;
       dates = "weekly";

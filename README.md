@@ -80,7 +80,7 @@ hosts/
 |------|--------|---------|----------|
 | `shopify` | aarch64-darwin | unstable | Work laptop (macOS), Home Manager only |
 | `personal` | x86_64-linux | unstable | Personal desktop, Home Manager only |
-| `odin` | x86_64-linux | unstable + stable | Desktop (AMD, RTX 3080 Ti), Home Manager + NixOS |
+| `odin` | x86_64-linux | unstable | Desktop (AMD, RTX 3080 Ti), Home Manager + NixOS |
 | `loki` | x86_64-linux | unstable | Media server (i5-4670K, Ubuntu), Home Manager only |
 
 ## Development

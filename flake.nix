@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -18,7 +17,6 @@
     {
       self,
       nixpkgs-unstable,
-      nixpkgs-stable,
       home-manager,
       noctalia,
       ...
@@ -134,7 +132,10 @@
       );
 
       # NixOS system configurations
-      nixosConfigurations.odin = import ./hosts/odin { inherit self nixpkgs-stable noctalia; };
+      nixosConfigurations.odin = import ./hosts/odin {
+        inherit self noctalia;
+        nixpkgs = nixpkgs-unstable;
+      };
 
       # Allow `nix fmt`
       formatter = forAllSystems (system: nixpkgs-unstable.legacyPackages.${system}.nixfmt);
