@@ -280,7 +280,8 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-spawn-at-startup "noctalia"
+// noctalia is started by its systemd user unit (programs.noctalia.systemd
+// in hosts/odin/configuration.nix), not here.
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"

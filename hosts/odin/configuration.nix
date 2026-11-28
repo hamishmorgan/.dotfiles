@@ -100,9 +100,13 @@
 
   programs = {
     niri.enable = true;
-    # Desktop shell (bar, launcher, notifications). Started by niri via
-    # spawn-at-startup, so the module's systemd unit stays off.
-    noctalia.enable = true;
+    # Desktop shell (bar, launcher, notifications). Run as a systemd user
+    # unit so its output goes to the journal and it restarts on failure.
+    # niri.service binds graphical-session.target, which starts it.
+    noctalia = {
+      enable = true;
+      systemd.enable = true;
+    };
     nix-ld.enable = true;
     steam = {
       enable = true;
