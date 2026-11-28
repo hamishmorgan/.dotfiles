@@ -41,6 +41,12 @@ let
         echo "checkout is dirty; skipping"
         exit 0
       fi
+      # User units can't order after network-online.target (a system target),
+      # and a Persistent catch-up run fires early in boot. Retry for ~5 min.
+      for _ in $(seq 10); do
+        git fetch --quiet origin main && break
+        sleep 30
+      done
       git fetch --quiet origin main
       if [ -n "$(git rev-list origin/main..HEAD)" ]; then
         echo "local main has unpushed commits; skipping"
@@ -123,8 +129,6 @@ in
     user = {
       services.home-upgrade = {
         description = "Pull dotfiles and activate Home Manager";
-        after = [ "network-online.target" ];
-        wants = [ "network-online.target" ];
         serviceConfig = {
           Type = "oneshot";
           ExecStart = lib.getExe homeUpgrade;
