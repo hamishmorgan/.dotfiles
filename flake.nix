@@ -3,6 +3,11 @@
 
   inputs = {
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # odin (NixOS + its Home Manager) tracks nixos-unstable: it only advances
+    # after the NixOS tests (boot, systemd, display managers) pass. Other
+    # profiles stay on nixpkgs-unstable, which also waits for macOS builds.
+    # Each machine still uses exactly one nixpkgs, so GTK etc. never mix.
+    nixos-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -13,6 +18,7 @@
     {
       self,
       nixpkgs-unstable,
+      nixos-unstable,
       home-manager,
       ...
     }:
@@ -32,9 +38,10 @@
           enableNiri ? false,
           enableOllama ? false,
           isShopify ? false,
+          nixpkgs ? nixpkgs-unstable,
         }:
         let
-          pkgs = nixpkgs-unstable.legacyPackages.${system};
+          pkgs = nixpkgs.legacyPackages.${system};
           inherit (pkgs.stdenv.hostPlatform) isDarwin;
           homeDirectory = if isDarwin then "/Users/${username}" else "/home/${username}";
         in
@@ -78,6 +85,7 @@
           userEmail = "hamish.morgan@gmail.com";
           dotfilesRelPath = "git/github.com/hamishmorgan/.dotfiles";
           enableNiri = true;
+          nixpkgs = nixos-unstable; # must match nixosConfigurations.odin
         };
         "loki" = mkHome {
           system = "x86_64-linux";
@@ -129,7 +137,7 @@
       # NixOS system configurations
       nixosConfigurations.odin = import ./hosts/odin {
         inherit self;
-        nixpkgs = nixpkgs-unstable;
+        nixpkgs = nixos-unstable; # must match homeConfigurations.odin
       };
 
       # Allow `nix fmt`
