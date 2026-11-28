@@ -7,8 +7,8 @@ _:
     # Use fd for file/directory search (faster, respects .gitignore).
     # fd's global config (fd.nix) already sets --hidden and ignores.
     defaultCommand = "fd --type f --follow";
-    fileWidgetCommand = "fd --type f --follow";
-    changeDirWidgetCommand = "fd --type d --follow";
+    fileWidget.command = "fd --type f --follow";
+    changeDirWidget.command = "fd --type d --follow";
 
     defaultOptions = [
       "--height 40%"
