@@ -19,7 +19,7 @@ or `make host-switch` (`HOST` from hostname)
 
 **Conventions:**
 
-- Platform-specific: `lib.mkIf` with `isDarwin` / `pkgs.stdenv.isLinux`
+- Platform-specific: `lib.mkIf` with `isDarwin` / `pkgs.stdenv.hostPlatform.isLinux`
 - Per-machine values come from `extraSpecialArgs` in flake.nix
 - `hardware-configuration.nix`: use `lib.mkForce` to override, don't edit directly
 

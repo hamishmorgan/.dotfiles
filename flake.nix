@@ -40,7 +40,7 @@
         }:
         let
           pkgs = nixpkgs-unstable.legacyPackages.${system};
-          inherit (pkgs.stdenv) isDarwin;
+          inherit (pkgs.stdenv.hostPlatform) isDarwin;
           homeDirectory = if isDarwin then "/Users/${username}" else "/home/${username}";
         in
         home-manager.lib.homeManagerConfiguration {

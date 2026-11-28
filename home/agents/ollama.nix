@@ -7,6 +7,6 @@
 
 {
   home.packages = lib.optionals enableOllama [
-    (if pkgs.stdenv.isLinux then pkgs.ollama-cuda else pkgs.ollama)
+    (if pkgs.stdenv.hostPlatform.isLinux then pkgs.ollama-cuda else pkgs.ollama)
   ];
 }
