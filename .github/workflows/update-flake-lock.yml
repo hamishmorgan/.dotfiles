@@ -1,0 +1,70 @@
+name: Update flake.lock
+# Daily: update all flake inputs, run the same checks and builds as CI, and
+# push to main only if they pass. odin's autoUpgrade pulls main afterwards.
+#
+# This pushes directly instead of opening a PR: PRs opened with GITHUB_TOKEN
+# don't trigger other workflows, so CI would never run on them.
+permissions:
+  contents: write
+
+on:
+  schedule:
+    - cron: "0 3 * * *"  # 03:00 UTC daily, before odin's 05:00 upgrade
+  workflow_dispatch:
+
+concurrency:
+  group: update-flake-lock
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update, verify, push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v30
+
+      - name: Update inputs
+        id: update
+        run: |
+          nix flake update
+          if git diff --quiet flake.lock; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "flake.lock unchanged"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat flake.lock
+          fi
+
+      - name: Lint
+        if: steps.update.outputs.changed == 'true'
+        run: nix develop -c make check
+
+      - name: Build Home Manager configs (Linux)
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          nix build .#homeConfigurations.personal.activationPackage --no-link
+          nix build .#homeConfigurations.odin.activationPackage --no-link
+          nix build .#homeConfigurations.loki.activationPackage --no-link
+
+      - name: Evaluate macOS Home Manager config
+        if: steps.update.outputs.changed == 'true'
+        run: nix eval --raw .#homeConfigurations.shopify.activationPackage.drvPath
+
+      - name: Build NixOS configs
+        if: steps.update.outputs.changed == 'true'
+        run: nix build .#nixosConfigurations.odin.config.system.build.toplevel --no-link
+
+      - name: Commit and push
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add flake.lock
+          # Checks already ran above; skip the repo's pre-commit hook.
+          git -c core.hooksPath=/dev/null commit -m "flake: update inputs (automated)"
+          # A human push may have landed meanwhile; lock-only commits rebase cleanly.
+          git pull --rebase origin main
+          git push origin HEAD:main
