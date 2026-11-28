@@ -96,6 +96,10 @@
 
     envfs.enable = true;
     flatpak.enable = true;
+
+    # Firmware updates from LVFS (NVMe, peripherals). Run `fwupdmgr refresh`
+    # then `fwupdmgr get-updates`; nothing is applied automatically.
+    fwupd.enable = true;
   };
 
   programs = {
