@@ -38,6 +38,8 @@
           enableNiri ? false,
           enableOllama ? false,
           isShopify ? false,
+          enableAutoUpgrade ? false,
+          profile,
           nixpkgs ? nixpkgs-unstable,
         }:
         let
@@ -56,6 +58,8 @@
               enableNiri
               enableOllama
               isShopify
+              enableAutoUpgrade
+              profile
               ;
             dotfilesPath = "${homeDirectory}/${dotfilesRelPath}";
           };
@@ -67,32 +71,38 @@
     in
     {
       # Usage: home-manager switch --flake .#shopify
-      homeConfigurations = {
-        "shopify" = mkHome {
-          system = "aarch64-darwin";
-          username = "hamish";
-          userEmail = "hamish.morgan@shopify.com";
-          isShopify = true;
-        };
-        "personal" = mkHome {
-          system = "x86_64-linux";
-          username = "hamish";
-          userEmail = "hamish.morgan@gmail.com";
-        };
-        "odin" = mkHome {
-          system = "x86_64-linux";
-          username = "hamish";
-          userEmail = "hamish.morgan@gmail.com";
-          dotfilesRelPath = "git/github.com/hamishmorgan/.dotfiles";
-          enableNiri = true;
-          nixpkgs = nixos-unstable; # must match nixosConfigurations.odin
-        };
-        "loki" = mkHome {
-          system = "x86_64-linux";
-          username = "hamish";
-          userEmail = "hamish.morgan@gmail.com";
-        };
-      };
+      # Each profile name is passed in as `profile`, e.g. for the auto-upgrade
+      # timer to know which homeConfigurations.<profile> to build.
+      homeConfigurations =
+        nixpkgs-unstable.lib.mapAttrs (profile: args: mkHome (args // { inherit profile; }))
+          {
+            "shopify" = {
+              system = "aarch64-darwin";
+              username = "hamish";
+              userEmail = "hamish.morgan@shopify.com";
+              isShopify = true;
+            };
+            "personal" = {
+              system = "x86_64-linux";
+              username = "hamish";
+              userEmail = "hamish.morgan@gmail.com";
+            };
+            "odin" = {
+              system = "x86_64-linux";
+              username = "hamish";
+              userEmail = "hamish.morgan@gmail.com";
+              dotfilesRelPath = "git/github.com/hamishmorgan/.dotfiles";
+              enableNiri = true;
+              enableAutoUpgrade = true;
+              nixpkgs = nixos-unstable; # must match nixosConfigurations.odin
+            };
+            "loki" = {
+              system = "x86_64-linux";
+              username = "hamish";
+              userEmail = "hamish.morgan@gmail.com";
+              enableAutoUpgrade = true;
+            };
+          };
 
       # nix develop
       devShells = forAllSystems (

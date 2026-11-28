@@ -37,6 +37,7 @@
 
   imports = [
     ./agents
+    ./auto-upgrade.nix
     ./bat.nix
     ./bun.nix
     ./delta.nix
